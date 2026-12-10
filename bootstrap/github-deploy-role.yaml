@@ -43,8 +43,12 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                # Only the main branch of your repository can deploy.
-                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubOwner}/${RepoName}:ref:refs/heads/main
+              StringLike:
+                # Only the main branch of your repository can deploy. GitHub sends the repository either
+                # as owner/repo or, in its newer format, with ID numbers: owner@123/repo@456.
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubOwner}/${RepoName}:ref:refs/heads/main
+                  - !Sub repo:${GitHubOwner}@*/${RepoName}@*:ref:refs/heads/main
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/AdministratorAccess
 
