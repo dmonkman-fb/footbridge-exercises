@@ -1,0 +1,12 @@
+{
+  "app": "npx tsx bin/app.ts",
+  "context": {
+    "adminEmail": "dmonkman@footbridgeclinic.com",
+    "fromEmail": "dmonkman@footbridgeclinic.com",
+    "emailDomain": "footbridgeclinic.com",
+    "clinicName": "Footbridge Clinic",
+    "therapistName": "Your physiotherapist",
+    "domainName": "",
+    "certificateArn": ""
+  }
+}
