@@ -16,7 +16,7 @@ You do this once, about 45 minutes in total, mostly waiting for AWS. Claude does
 
 1. Go to <https://aws.amazon.com> → **Create an AWS account**. Use a clinic email address. A credit card is required. Choose the **Basic (free)** support plan.
 2. Sign in to the console. In the top right, set the region to **Canada (Central)**.
-3. **Protect the account:** click your name (top right) → **Security credentials** → **Assign MFA device**. Use an authenticator app on your phone.
+3. **Turn on two-step sign-in (MFA):** type **IAM** in the search bar at the top of the console and open it. On the IAM dashboard, look for **Security recommendations** and click **Add MFA** next to "root user". Choose **Authenticator app** (or **Passkey**) and follow the prompts. Alternatively, click your account name (top right) → **Security credentials** → **Multi-factor authentication (MFA)** → **Assign MFA device**.
 4. **Spending alert:** search for **Budgets** → **Create budget** → **Use a template** → **Monthly cost budget**. Enter $10 and your email address. AWS will email you if the bill heads past $10.
 
 ## 3. Let GitHub deploy to AWS — 5 min
