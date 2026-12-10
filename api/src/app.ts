@@ -212,7 +212,7 @@ route("GET", "/api/auth/verify", "any", async (req) => {
 });
 
 route("POST", "/api/auth/logout", "any", async () => json(200, { ok: true }, [clearCookie(secure)]));
-route("GET", "/api/me", "any", async (_r, _p, s) => json(200, { role: s?.role ?? null, demo: config.mode === "local" }));
+route("GET", "/api/me", "any", async (_r, _p, s) => json(200, { role: s?.role ?? null, demo: config.mode === "local", banner: process.env.APP_BANNER || null }));
 
 // --- clients ---
 route("GET", "/api/clients", "admin", async () => {

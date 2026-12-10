@@ -17,10 +17,10 @@ export function App() {
 }
 
 function AdminShell() {
-  const [me, setMe] = useState<{ role: string | null; demo: boolean } | null>(null);
+  const [me, setMe] = useState<{ role: string | null; demo: boolean; banner: string | null } | null>(null);
   const nav = useNavigate();
   useEffect(() => {
-    api<{ role: string | null; demo: boolean }>("/api/me").then((m) => {
+    api<{ role: string | null; demo: boolean; banner: string | null }>("/api/me").then((m) => {
       if (m.role === "client") nav("/p/me", { replace: true });
       else if (m.role !== "admin") nav("/login", { replace: true });
       else setMe(m);
@@ -36,6 +36,7 @@ function AdminShell() {
           <NavLink to="/library">Library</NavLink>
         </nav>
       </header>
+      {me.banner && <div className="test-banner">{me.banner}</div>}
       {me.demo && <div className="demo-banner">Demo mode: sample data only. Emails are saved, not sent.</div>}
       <main className="page">
         <Routes>

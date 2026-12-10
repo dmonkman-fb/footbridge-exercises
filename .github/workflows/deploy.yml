@@ -32,6 +32,7 @@ jobs:
         run: |
           npx cdk synth --quiet
           mkdir -p ../bundle && cp -r cdk.out deploy.sh ../bundle/
+          jq -r .context.region cdk.json > ../bundle/region.txt
 
       # Download this from the run's Summary page, upload it to AWS CloudShell and run: bash deploy.sh
       - uses: actions/upload-artifact@v4

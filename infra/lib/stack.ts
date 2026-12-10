@@ -58,9 +58,11 @@ export class ExercisesStack extends Stack {
       removalPolicy: RemovalPolicy.RETAIN,
     });
 
-    // ---------- email (Amazon SES, Canada) ----------
+    // ---------- email (Amazon SES) ----------
     const emailDomain = ctx("emailDomain");
     const identity = new ses.EmailIdentity(this, "EmailDomain", { identity: ses.Identity.domain(emailDomain) });
+    // Lets sign-in emails work before the domain's DNS records are added: AWS emails a confirmation link to this address.
+    new ses.EmailIdentity(this, "AdminEmail", { identity: ses.Identity.email(ctx("fromEmail")) });
 
     // ---------- API ----------
     const originSecret = randomBytes(24).toString("hex"); // rotates on each deploy; only CloudFront knows it
@@ -85,6 +87,7 @@ export class ExercisesStack extends Stack {
         THERAPIST_NAME: ctx("therapistName"),
         ORIGIN_VERIFY: originSecret,
         CLAUDE_ENABLED: "on",
+        APP_BANNER: ctx("testBanner"),
       },
     });
     table.grantReadWriteData(fn);

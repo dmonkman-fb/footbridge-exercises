@@ -7,6 +7,8 @@
     "clinicName": "Footbridge Clinic",
     "therapistName": "Your physiotherapist",
     "domainName": "",
-    "certificateArn": ""
+    "certificateArn": "",
+    "region": "us-east-2",
+    "testBanner": "TEST VERSION on US servers: use test data only, no real clients."
   }
 }
