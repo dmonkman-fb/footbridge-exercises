@@ -48,6 +48,21 @@ jobs:
           echo "GitHub identity presented to AWS (must match the role's trust settings):"
           echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | jq '{sub, aud, repository, ref}' || true
 
+      - name: Check what this AWS account allows (read-only)
+        if: steps.role.outputs.arn != ''
+        continue-on-error: true
+        run: |
+          try() { echo "--- $*"; "$@" 2>&1 | tail -3; }
+          try aws sts get-caller-identity --query Arn --output text
+          try aws organizations describe-organization --query Organization.Id --output text
+          for r in ca-central-1 ca-west-1 us-east-1 us-west-2; do
+            try aws cloudformation describe-stacks --region $r --query 'Stacks[].StackName' --output text
+            try aws s3api list-buckets --region $r --query 'length(Buckets)'
+            try aws dynamodb list-tables --region $r --query 'length(TableNames)'
+            try aws lambda list-functions --region $r --query 'length(Functions)'
+          done
+          try aws iam list-roles --query 'Roles[].RoleName' --output text
+
       - name: Deploy
         if: steps.role.outputs.arn != ''
         working-directory: infra
