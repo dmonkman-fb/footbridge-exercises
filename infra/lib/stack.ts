@@ -72,7 +72,7 @@ export class ExercisesStack extends Stack {
       memorySize: 1024,
       timeout: Duration.seconds(29),
       logGroup: new logs.LogGroup(this, "ApiLogs", { retention: logs.RetentionDays.THREE_MONTHS, removalPolicy: RemovalPolicy.DESTROY }),
-      bundling: { format: nodejs.OutputFormat.ESM, target: "node22", minify: true, sourceMap: true,
+      bundling: { format: nodejs.OutputFormat.ESM, target: "node22", minify: true, sourceMap: false,
         banner: "import { createRequire } from 'module'; const require = createRequire(import.meta.url);" },
       environment: {
         APP_MODE: "aws",
@@ -85,7 +85,6 @@ export class ExercisesStack extends Stack {
         THERAPIST_NAME: ctx("therapistName"),
         ORIGIN_VERIFY: originSecret,
         CLAUDE_ENABLED: "on",
-        NODE_OPTIONS: "--enable-source-maps",
       },
     });
     table.grantReadWriteData(fn);

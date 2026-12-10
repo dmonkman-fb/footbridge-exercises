@@ -19,20 +19,22 @@ You do this once, about 45 minutes in total, mostly waiting for AWS. Claude does
 3. **Turn on two-step sign-in (MFA):** type **IAM** in the search bar at the top of the console and open it. On the IAM dashboard, look for **Security recommendations** and click **Add MFA** next to "root user". Choose **Authenticator app** (or **Passkey**) and follow the prompts. Alternatively, click your account name (top right) → **Security credentials** → **Multi-factor authentication (MFA)** → **Assign MFA device**.
 4. **Spending alert:** search for **Budgets** → **Create budget** → **Use a template** → **Monthly cost budget**. Enter $10 and your email address. AWS will email you if the bill heads past $10.
 
-## 3. Let GitHub deploy to AWS — 5 min
+## 3. Put the app into AWS (deploy) — 15 min
 
-This gives GitHub a narrowly scoped permission to update the app. No passwords or keys are copied anywhere.
+Your AWS account uses AWS's newer "projects" setup. It only lets you, signed in yourself, create things, so we deploy from AWS's built-in terminal, **CloudShell**.
 
-1. In the AWS console (region **Canada (Central)**), search for **CloudFormation** → **Create stack** → **With new resources**.
-2. Choose **Upload a template file**. Upload `bootstrap/github-deploy-role.yaml` from the repository (Claude can send you this file).
-3. Stack name: `footbridge-github-access`. GitHubOwner: your GitHub username. Leave the rest as is.
-4. Click **Next** twice. Tick **I acknowledge that AWS CloudFormation might create IAM resources**. Click **Submit**.
-5. When the status shows **CREATE_COMPLETE**, open the **Outputs** tab and copy **DeployRoleArn**. It looks like `arn:aws:iam::123456789012:role/footbridge-github-deploy`.
-6. In GitHub, open your repository → **Settings** → **Secrets and variables** → **Actions** → **Variables** tab → **New repository variable**.
-   - Name: `AWS_DEPLOY_ROLE_ARN`
-   - Value: the ARN you copied
-7. Go to the repository's **Actions** tab → **Test and deploy** → **Run workflow**. The first deploy takes about 10 minutes.
-8. When it finishes, open the run's **Deploy** step. At the bottom it shows **AppUrl** (your app's address) and three **DkimRecord** lines. Send those to Claude, or keep them for step 5.
+1. Get the deploy bundle. Claude can send you `footbridge-deploy.zip`, or open your GitHub repository → **Actions** → the latest green **Test and deploy** run → **Artifacts** → **deploy-bundle**.
+2. In the AWS console, click the **CloudShell** icon (a small `>_` box, top right). Wait for the terminal to open.
+3. In CloudShell: **Actions** → **Upload file** → choose the zip. If you downloaded it from GitHub, it's called `deploy-bundle.zip`.
+4. Type these two lines, pressing Enter after each:
+   ```
+   unzip -o footbridge-deploy.zip
+   bash footbridge-deploy/deploy.sh
+   ```
+   (For the GitHub download, use `unzip -o deploy-bundle.zip -d footbridge-deploy` instead of the first line.)
+5. The first deploy takes about 10–15 minutes. At the end it prints **AppUrl** and three **DkimRecord** lines. Copy them to Claude.
+
+To update the app later, repeat with the newest bundle.
 
 ## 4. Turn on the AI model — 2 min
 

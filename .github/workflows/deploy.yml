@@ -25,51 +25,17 @@ jobs:
       - run: npm test
       - run: npm run build
 
-      - name: Read deploy role
-        id: role
-        if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
-        env:
-          ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-        # Strip any spaces or line breaks picked up when the value was pasted.
-        run: echo "arn=$(printf '%s' "$ROLE" | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
-
-      - name: Sign in to AWS
-        if: steps.role.outputs.arn != ''
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ steps.role.outputs.arn }}
-          aws-region: ca-central-1
-
-      - name: Explain AWS sign-in failure
-        if: failure() && steps.role.outputs.arn != ''
-        run: |
-          echo "Role used: ${{ steps.role.outputs.arn }}"
-          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-          echo "GitHub identity presented to AWS (must match the role's trust settings):"
-          echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | jq '{sub, aud, repository, ref}' || true
-
-      - name: Check what this AWS account allows (read-only)
-        if: steps.role.outputs.arn != ''
-        continue-on-error: true
-        run: |
-          try() { echo "--- $*"; "$@" 2>&1 | tail -3; }
-          try aws sts get-caller-identity --query Arn --output text
-          try aws organizations describe-organization --query Organization.Id --output text
-          for r in ca-central-1 ca-west-1 us-east-1 us-west-2; do
-            try aws cloudformation describe-stacks --region $r --query 'Stacks[].StackName' --output text
-            try aws s3api list-buckets --region $r --query 'length(Buckets)'
-            try aws dynamodb list-tables --region $r --query 'length(TableNames)'
-            try aws lambda list-functions --region $r --query 'length(Functions)'
-          done
-          try aws iam list-roles --query 'Roles[].RoleName' --output text
-
-      - name: Deploy
-        if: steps.role.outputs.arn != ''
+      - name: Package deploy bundle
         working-directory: infra
         env:
           CDK_DISABLE_CLI_TELEMETRY: "true"
         run: |
-          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
-          npx cdk bootstrap aws://$ACCOUNT/ca-central-1
-          npx cdk deploy --require-approval never --outputs-file ../cdk-outputs.json
-          cat ../cdk-outputs.json
+          npx cdk synth --quiet
+          mkdir -p ../bundle && cp -r cdk.out deploy.sh ../bundle/
+
+      # Download this from the run's Summary page, upload it to AWS CloudShell and run: bash deploy.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deploy-bundle
+          path: bundle
+          retention-days: 30
